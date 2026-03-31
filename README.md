@@ -4,3 +4,4 @@ then run in the terminal
 ```
 docker compose up --build
 ```
+in src/main/resources/flutter zit de wepsite
