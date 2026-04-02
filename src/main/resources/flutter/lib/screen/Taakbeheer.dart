@@ -1,27 +1,26 @@
-import 'dart:io';
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/models/taak.dart';
-import 'package:flutter_application_1/models/user.dart';
 import 'package:flutter_application_1/services/api_service_taak.dart';
 
 class Taakbeheer extends StatefulWidget {
-  final User user;
-  const Taakbeheer({super.key, required this.user});
+  final String code;
+  const Taakbeheer({super.key, required this.code});
 
   @override
-  State<Taakbeheer> createState() => TaakbeheerState(user);
+  State<Taakbeheer> createState() => TaakbeheerState(code);
 }
 
 class TaakbeheerState extends State<Taakbeheer> {
-  final User user;
+  final String code;
 
   double getZise(BuildContext context, int ammant) {
     return MediaQuery.of(context).size.width / ammant;
   }
 
-  TaakbeheerState(this.user) {
+  TaakbeheerState(this.code) {
     load();
   }
   //String ListInfojason = "";
@@ -65,7 +64,7 @@ class TaakbeheerState extends State<Taakbeheer> {
     //try {
     final file = File('${customDir.path}/curent.json');*/
     try {
-      Taak taak = await ApiServiceTaak().getLast();
+      Taak taak = await ApiServiceTaak().getLast(code);
 
       final jsonData = jsonDecode(taak.json);
       if (jsonData is List) {
@@ -84,7 +83,7 @@ class TaakbeheerState extends State<Taakbeheer> {
     DateTime.now().toIso8601String();
     ApiServiceTaak().AddTaak(
       toJasonNifo(),
-      DateTime.now().toString().replaceAll(':', '-'),
+      DateTime.now().toString().replaceAll(':', '-'),code
     );
 
     getTaaken();
@@ -102,8 +101,7 @@ class TaakbeheerState extends State<Taakbeheer> {
   }
 
   void getTaaken() async {
-    print("running");
-    List<Taak> taak = await ApiServiceTaak().getAllTaaken();
+    List<Taak> taak = await ApiServiceTaak().getAllTaaken(code);
     setState(() {
       versons = taak;
     });

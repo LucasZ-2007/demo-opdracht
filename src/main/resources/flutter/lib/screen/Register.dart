@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/models/user.dart';
 import 'package:flutter_application_1/services/api_service_users.dart';
 
 class Register extends StatefulWidget {
@@ -64,8 +63,9 @@ class _RegisterState extends State<Register> {
                       ),
                       onPressed: () async {
                         if(name != "" && password != ""){
-                          User user = await ApiServiceUsers().createUser(name, password);//await ApiService().LoginUser(name,password);
-                          Navigator.pop(context,user);
+                          if(await ApiServiceUsers().createUser(name, password)){//await ApiService().LoginUser(name,password);
+                            Navigator.pop(context,ApiServiceUsers().loginUser(name, password));
+                          }
                         }
                       },
                     ),

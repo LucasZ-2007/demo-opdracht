@@ -1,3 +1,5 @@
+
+
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../models/user.dart';
@@ -7,9 +9,10 @@ import '../models/user.dart';
 
 class ApiServiceUsers {
   final String baseUrl = 'http://localhost:8080/api/users';
+  final String registerUrl = 'http://localhost:8080/api/v1/auth';
 
-  Future<List<User>> getAllUsers() async {
-    final response = await http.get(Uri.parse(baseUrl));
+  Future<List<User>> getAllUsers(String token) async {
+    final response = await http.get(Uri.parse(baseUrl),headers: {'Authorization': token});
     if (response.statusCode == 200) {
       final List<dynamic> data = jsonDecode(response.body);
       return data.map((json) => User.fromJson(json)).toList();
@@ -17,64 +20,38 @@ class ApiServiceUsers {
     throw Exception('Failed to load users');
   }
    
-  void clearAll() async {
-    final response = await http.get(Uri.parse(baseUrl + "/clear"));
-    if (response.statusCode == 200) {
-      print("cleard users");
-    }
-    
+  void clearAll(String token)  {
+    http.get(Uri.parse(baseUrl + "/clear"),headers: {'Authorization': token});
   }
-  Future<User> createUser(String name ,String password) async {
-     final uri = Uri.parse(baseUrl).replace(
-      queryParameters: {'name': name, 'password': password},
-    );
-    //print(uri);
+  Future<bool> createUser(String name ,String password) async {
+     final uri = Uri.parse('$registerUrl/signup');
     final response = await http.post(
       uri,
-      //Uri.parse(baseUrl),
-      
+      body: jsonEncode({'username': name, 'password': password}),
       headers: {'Content-Type': 'application/json'},
-      //body: {"name" : name,"password" : password},
     );
     //print(response.statusCode);
     if (response.statusCode == 200) {
-      return User.fromJson(jsonDecode(response.body));
+      return (response.body == "User registered successfully");
     }
-    throw Exception('Failed to create user');
+    return false;
   }
 
-  Future<User> LoginUser(String name, String password) async {
-   final uri = Uri.parse('$baseUrl/login').replace(
-    queryParameters: {'name': name, 'password': password},
-    );
+  Future<String> loginUser(String name, String password) async {
 
-    final response = await http.get(
+   final uri = Uri.parse('$registerUrl/signin');
+
+    final response = await http.post(
       uri,
-      headers: {'Content-Type': 'application/json'},
+      body:  jsonEncode({"username": name, "password": password}),
+      headers: {"Content-Type": "application/json"},
     );
-
+    print(response.statusCode);
     if (response.statusCode == 200) {
-      return User.fromJson(jsonDecode(response.body));
+      return response.body;
     }
     throw Exception('Failed to login');
   }
-  Future<User> LoginFromCode(String code) async {
-    final uri = Uri.parse(baseUrl).replace(
-      path: '${Uri.parse(baseUrl).path}/code',
-      queryParameters: {'code': code},
-    );
-
-    final response = await http.get(
-      uri,
-      headers: {'Content-Type': 'application/json'},
-    );
-
-    if (response.statusCode == 200) {
-      return User.fromJson(jsonDecode(response.body));
-    }
-    throw Exception('Failed wrang code');
-  }
-
 
   /*Future<User> updateUser(int id, User user) async {
     final response = await http.put(

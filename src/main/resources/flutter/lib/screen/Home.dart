@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_application_1/screen/LogIn.dart';
-import 'package:flutter_application_1/screen/Taakbeheer.dart';
-
 
 class Home extends StatelessWidget {
 

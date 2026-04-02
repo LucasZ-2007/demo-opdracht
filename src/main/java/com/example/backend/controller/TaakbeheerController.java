@@ -1,5 +1,7 @@
-package com.example.backend;
+package com.example.backend.controller;
 
+import com.example.backend.Taakbeheer;
+import com.example.backend.repository.TaakbeheerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 

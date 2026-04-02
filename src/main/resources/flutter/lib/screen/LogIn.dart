@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_application_1/models/user.dart';
 
-import 'package:dio/dio.dart';
 import 'package:flutter_application_1/screen/Register.dart';
 import 'package:flutter_application_1/screen/Taakbeheer.dart';
 
@@ -32,7 +30,6 @@ class _LogInState extends State<LogIn> {
   String name = "";
   String password = "";
   String displyText = "";
-  User user = User.empty;
 
   void test() async {}
 
@@ -49,15 +46,14 @@ class _LogInState extends State<LogIn> {
   void checkCookie() async {
     final userCode = await getCookie("user");
     if (userCode != null) {
-      User user = await ApiServiceUsers().LoginFromCode(userCode);
-      sentTrow(user);
+      sentTrow(userCode);
     }
   }
 
-  void sentTrow(User user) {
+  void sentTrow(String code) {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => Taakbeheer(user : user)),
+      MaterialPageRoute(builder: (context) => Taakbeheer(code : code)),
     );
   }
 
@@ -114,13 +110,12 @@ class _LogInState extends State<LogIn> {
                       ),
                       onPressed: () async {
                         try {
-                          User ifUser = await ApiServiceUsers().LoginUser(
+                          String ifUser = await ApiServiceUsers().loginUser(
                             name,
                             password,
                           );
-                          setState(() => user = ifUser);
-                          saveCookie("user", user.code);
-                          sentTrow(user);
+                          saveCookie("user", ifUser);
+                          sentTrow(ifUser);
                         } catch (e) {
                           print("wrang paswurd or uzername");
                         }
@@ -147,15 +142,14 @@ class _LogInState extends State<LogIn> {
                         ),
                         onPressed: () async {
                           try {
-                            User data = await Navigator.push(
+                            String data = await Navigator.push(
                               context,
                               MaterialPageRoute(
                                 builder: (context) => Register(),
                               ),
                             );
-                            setState(() => user = data);
-                            saveCookie("user", user.code);
-                            sentTrow(user);
+                            saveCookie("user", data);
+                            sentTrow(data);
                           } catch (e) {
                             print("no data");
                           }
